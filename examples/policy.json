@@ -1,0 +1,7 @@
+{
+  "version": "pilot-1",
+  "services": {
+    "catalog-api": ["unit", "integration"],
+    "billing-worker": ["unit", "contract"]
+  }
+}
