@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 244" role="img" aria-labelledby="title desc">
+<title id="title">Release Lane</title><desc id="desc">A release path splits into routes for ready and blocked candidates.</desc>
+<rect width="960" height="244" rx="18" fill="#181c2a"/>
+<path d="M37 173h316c54 0 57-96 114-96h450" fill="none" stroke="#b6f2ef" stroke-width="5"/>
+<path d="M353 173h564" fill="none" stroke="#ffc0ca" stroke-width="5" stroke-dasharray="14 9"/>
+<circle cx="353" cy="173" r="9" fill="#f0f4ff"/><circle cx="917" cy="77" r="9" fill="#b7f2c6"/><path d="M909 165l16 16m0-16l-16 16" stroke="#ffc0ca" stroke-width="4"/>
+<text x="37" y="67" fill="#f0f4ff" font-family="Georgia, serif" font-size="49">Release Lane</text>
+<text x="38" y="103" fill="#b2bfd8" font-family="sans-serif" font-size="20">Release evidence, not deployment authority</text>
+<text x="735" y="62" fill="#b7f2c6" font-family="monospace" font-size="17" letter-spacing="2">READY</text>
+<text x="735" y="157" fill="#ffc0ca" font-family="monospace" font-size="17" letter-spacing="2">BLOCKED</text>
+</svg>

@@ -1,6 +1,63 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Release Lane | Readiness Console</title><link rel="stylesheet" href="style.css"><script src="reports.js" defer></script><script src="app.js" defer></script></head>
-<body><a class="skip" href="#report">Skip to report</a><main><header><p class="eyebrow">Developer tools / Interactive demo</p><h1>Release Lane<span>.</span></h1><p class="intro">See why a release candidate is ready or blocked before it reaches deployment.</p></header>
-<section class="controls" aria-label="Report source"><div><label for="fixture">Synthetic release</label><select id="fixture"></select></div><div><label for="file">Your own CLI report <small>(local only)</small></label><input type="file" id="file" accept=".json,application/json"></div><p id="error" role="alert"></p></section>
-<section id="report" tabindex="-1" aria-labelledby="service"><div class="report-head"><div><p class="eyebrow" id="origin"></p><h2 id="service"></h2></div><p id="decision" role="status"></p></div><dl><div><dt>Policy version</dt><dd id="policy"></dd></div><div><dt>Commit</dt><dd id="commit"></dd></div><div><dt>Artifact</dt><dd id="artifact"></dd></div></dl><h3>Policy checks</h3><ul id="checks"></ul></section>
-<footer>Read-only viewer. Sample evidence is synthetic; consistency checks don’t establish authenticity or grant deployment permission. Imported files stay in this tab. <a id="source" hidden>View source on GitHub</a></footer></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Read release-readiness decisions and see which evidence needs a rerun.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Release Lane | Release evidence review</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="reports.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#report">Skip to report</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="wordmark" href="./">
+      <svg aria-hidden="true" viewBox="0 0 36 36" width="34" height="34"><path d="M5 26h7l9-16h10M5 10h7l9 16h10" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M29 7l3 3-3 3M29 23l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+      Release Lane
+    </a>
+    <a id="source" hidden>Source on GitHub</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <h1>Review a release candidate.</h1>
+    <p>See whether the tests, canary plan, and rollback evidence belong to the same version.</p>
+  </div>
+  <div class="workspace">
+    <aside class="rail" aria-label="Choose a release">
+      <h2>Report source</h2>
+      <label for="fixture">Synthetic release</label>
+      <select id="fixture"></select>
+      <label for="file">Your own CLI report</label>
+      <input type="file" id="file" accept=".json,application/json" aria-describedby="local-note">
+      <p class="hint" id="local-note">JSON only. Your file stays in this tab.</p>
+      <p id="error" role="alert"></p>
+      <div class="rail-note">
+        <strong>Review, not deploy</strong>
+        <p>This viewer does not verify the report’s origin or authorize a rollout.</p>
+      </div>
+    </aside>
+    <section id="report" tabindex="-1" aria-labelledby="service">
+      <header class="report-head">
+        <div><h2 id="service"></h2><p id="origin" class="origin"></p></div>
+        <p id="decision" role="status"></p>
+      </header>
+      <dl class="report-meta">
+        <div><dt>Policy</dt><dd id="policy"></dd></div>
+        <div><dt>Commit</dt><dd id="commit"></dd></div>
+        <div><dt>Artifact</dt><dd id="artifact"></dd></div>
+      </dl>
+      <div class="evidence">
+        <h3>Evidence checks</h3>
+        <ul id="checks"></ul>
+      </div>
+    </section>
+  </div>
+  <footer>Release readiness from the same rules as the CLI. Sample evidence is synthetic.</footer>
+</main>
+</body>
+</html>

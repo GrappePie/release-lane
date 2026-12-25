@@ -1,5 +1,9 @@
 # Release Lane
 
+![Release Lane: review evidence, then take the ready or blocked route](docs/release-lane.svg)
+
+**[Review a sample release in the browser](https://grappepie.github.io/release-lane/)** · [Design notes](DESIGN.md)
+
 An independent, open developer tool for checking release evidence. It gives a reviewer and a coding assistant the same deterministic answer to one question: **does this release candidate have the evidence our team requires?** The bundled examples are synthetic.
 
 ## Run the demo
