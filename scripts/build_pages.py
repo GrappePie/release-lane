@@ -1,5 +1,6 @@
 """Build static Pages assets with original policy-generated example reports."""
 import json
+from hashlib import sha256
 import os
 import re
 from pathlib import Path
@@ -15,8 +16,9 @@ def sample_history():
     rows = []
     for index, value in enumerate([81, 84, 79, 86, 89, 82], start=1):
         data = fixture("catalog-ready")
-        identity = {"service": "orders", "commit": str(index) * 40,
-                    "artifact": "sha256:" + str(index) * 64}
+        commit = sha256(f"orders-revision-{index}".encode()).hexdigest()[:40]
+        digest = sha256(f"orders-build-{index}".encode()).hexdigest()
+        identity = {"service": "orders", "commit": commit, "artifact": "sha256:" + digest}
         for item in [data, *data["checks"], data["rollback"], data["rollout"]]:
             item.update(identity)
         data["checks"][0]["status"] = "failed" if index == 3 else "passed"

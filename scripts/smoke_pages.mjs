@@ -27,10 +27,19 @@ elements.fixture.events.change();
 assert.equal(elements.decision.textContent, "Blocked");
 const fixes = elements.checks.children.flatMap(li => li.children).map(el => el.textContent);
 assert.ok(fixes.some(t => t?.includes("rollback")));
+const billing = context.window.RELEASE_LANE_REPORTS["billing-blocked"];
+assert.equal(elements.commit.children[0].children[0].textContent, billing.commit.slice(0,7));
+assert.equal(elements.artifact.children[0].children[0].textContent,
+  billing.artifact.slice(0,13) + "…" + billing.artifact.slice(-4));
+assert.equal(billing.checks[1].observed_commit, context.window.RELEASE_LANE_REPORTS["catalog-ready"].commit);
+const mismatches = () => elements.checks.children.flatMap(li => li.children)
+  .filter(child => child.className === "comparison mismatch");
+assert.equal(mismatches().length, 1);
 elements.match.checked = true;
 elements.rehearsed.checked = true;
 elements.match.events.input();
 assert.equal(elements.decision.textContent, "Ready");
+assert.equal(mismatches().length, 0);
 elements.traffic.value = "26";
 elements.traffic.events.input();
 assert.equal(elements.decision.textContent, "Blocked");

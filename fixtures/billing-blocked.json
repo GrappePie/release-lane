@@ -1,34 +1,34 @@
 {
   "service": "billing-worker",
-  "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-  "artifact": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "commit": "e74b9d2f7031a6af08a5e97b7681d3ed4711b21f",
+  "artifact": "sha256:173fc8d38e8d6e6205cd4af51c92c79ac49e38393e8b076033b9cfb3109c701d",
   "checks": [
     {
       "service": "billing-worker",
-      "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "artifact": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "commit": "e74b9d2f7031a6af08a5e97b7681d3ed4711b21f",
+      "artifact": "sha256:173fc8d38e8d6e6205cd4af51c92c79ac49e38393e8b076033b9cfb3109c701d",
       "name": "unit",
       "status": "passed"
     },
     {
       "service": "billing-worker",
-      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "artifact": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "commit": "8f3a2c1391e007e41ddde499afb7372508e70700",
+      "artifact": "sha256:173fc8d38e8d6e6205cd4af51c92c79ac49e38393e8b076033b9cfb3109c701d",
       "name": "contract",
       "status": "passed"
     }
   ],
   "rollout": {
     "service": "billing-worker",
-    "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-    "artifact": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "commit": "e74b9d2f7031a6af08a5e97b7681d3ed4711b21f",
+    "artifact": "sha256:173fc8d38e8d6e6205cd4af51c92c79ac49e38393e8b076033b9cfb3109c701d",
     "canary_percent": 10
   },
   "rollback": {
     "service": "billing-worker",
-    "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-    "artifact": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-    "previous_artifact": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "commit": "e74b9d2f7031a6af08a5e97b7681d3ed4711b21f",
+    "artifact": "sha256:173fc8d38e8d6e6205cd4af51c92c79ac49e38393e8b076033b9cfb3109c701d",
+    "previous_artifact": "sha256:d5426f4fd819c61950a7f740ba6bfca7cf8012a75beca4c1297216d92da1386a",
     "rehearsed": false
   }
 }

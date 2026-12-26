@@ -12,6 +12,8 @@ Open **History & metrics** and select **Load sample history** to explore six syn
 
 [Operator guide](docs/operations.md) · [Coverage policy](examples/quality-policy.json) · [Evidence with coverage](examples/quality-evidence.json)
 
+The review shows short commit and artifact identifiers. Copy retrieves the full value. Select Billing worker to compare the evidence commit with its candidate. New reports preserve a valid mismatched commit in the optional observed_commit field. Older reports without it remain readable. Comparisons expand matching abbreviations when the full values differ.
+
 ## Run the demo
 
 Requires Python 3.10+; the CLI uses only the standard library.

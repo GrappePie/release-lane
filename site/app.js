@@ -63,7 +63,9 @@ function render(raw, origin) {
   set("service", r.service);
   node("decision").classList.toggle("bad", r.decision === "blocked");
   set("decision", r.decision === "ready" ? "Ready" : "Blocked");
-  for (const [key, value] of [["policy", r.policy_version], ["commit", r.commit], ["artifact", r.artifact]]) set(key, value);
+  set("policy", r.policy_version);
+  node("commit").replaceChildren(identifier(r.commit, "candidate commit"));
+  node("artifact").replaceChildren(identifier(r.artifact, "artifact digest"));
   drawChecks();
 }
 
@@ -82,6 +84,10 @@ function drawChecks() {
     const tag = document.createElement("span"); tag.className = c.passed ? "tag" : "tag bad";
     tag.textContent = c.passed ? "Pass" : "Fail";
     head.append(label, tag); li.append(head);
+    const observed = c.code === "actions.commit" ? active.github?.commit : c.observed_commit;
+    if (!c.passed && isCommit(observed) && observed !== active.commit) {
+      li.append(comparison(observed, active.commit, "Evidence", "Candidate", true));
+    }
     if (c.next_step) {
       const fix = document.createElement("p"); fix.textContent = c.next_step; li.append(fix);
     }
@@ -102,8 +108,8 @@ function clearReview(message) {
 }
 function sample() {
   const data = JSON.parse(JSON.stringify(config.fixtures[node("fixture").value]));
-  const stale = data.commit === "a".repeat(40) ? "b" : "a";
-  data.checks[1].commit = node("match").checked ? data.commit : stale.repeat(40);
+  const other = keys.find(key => config.fixtures[key].commit !== data.commit);
+  data.checks[1].commit = node("match").checked ? data.commit : config.fixtures[other].commit;
   data.rollout.canary_percent = Number(node("traffic").value);
   data.rollback.rehearsed = node("rehearsed").checked;
   set("percent", data.rollout.canary_percent + "%");
@@ -215,3 +221,58 @@ if (typeof repository === "string" &&
 }
 node("fixture").value = "catalog-ready";
 showFixture();
+
+function shortId(value) {
+  return value.startsWith("sha256:") ? value.slice(0, 13) + "…" + value.slice(-4) : value.slice(0, 7);
+}
+
+function identifier(value, label, full = false) {
+  const group = document.createElement("span");
+  group.className = "identifier";
+  const text = document.createElement("code");
+  text.textContent = full ? value : shortId(value);
+  text.title = value;
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.className = "copy-id";
+  copy.textContent = "Copy";
+  copy.title = "Copy full " + label;
+  copy.setAttribute("aria-label", copy.title);
+  const feedback = document.createElement("span");
+  feedback.className = "copy-feedback";
+  feedback.setAttribute("role", "status");
+  let timer;
+  copy.addEventListener("click", async () => {
+    clearTimeout(timer);
+    try {
+      await navigator.clipboard.writeText(value);
+      copy.textContent = "Copied";
+      feedback.textContent = "Copied full " + label;
+      timer = setTimeout(() => { copy.textContent = "Copy"; feedback.textContent = ""; }, 1800);
+    } catch {
+      text.textContent = value;
+      const selection = window.getSelection();
+      selection.selectAllChildren(text);
+      feedback.textContent = "Copy unavailable. Use your device’s copy command.";
+      feedback.className = "manual-copy";
+    }
+  });
+  group.append(text, copy, feedback);
+  return group;
+}
+
+function comparison(before, after, left, right, mismatch = false) {
+  const panel = document.createElement("div");
+  panel.className = mismatch ? "comparison mismatch" : "comparison";
+  // Never make different IDs look identical when prefixes collide.
+  const full = shortId(before) === shortId(after);
+  for (const [name, value] of [[left, before], [right, after]]) {
+    const side = document.createElement("div");
+    const title = document.createElement("small");
+    title.textContent = name;
+    side.append(title, identifier(value, name.toLowerCase() +
+      (isCommit(value) ? " commit" : " digest"), full));
+    panel.append(side);
+  }
+  return panel;
+}

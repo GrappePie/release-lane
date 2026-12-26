@@ -168,7 +168,7 @@ function line(parent, name, detail) {
 }
 const pct = n => n.toFixed(1) + "%";
 const stamp = r => new Date(r.reviewed_at).toLocaleString();
-const describe = r => [r.service, r.commit.slice(0,8), stamp(r), r.decision, r.synthetic ? "sample" : ""].filter(Boolean).join(" · ");
+const describe = r => [r.service, shortId(r.commit), stamp(r), r.decision, r.synthetic ? "sample" : ""].filter(Boolean).join(" · ");
 
 function refresh() {
   const filter = node("service-filter"), previous = filter.value;
@@ -212,7 +212,7 @@ function refresh() {
   trend.replaceChildren();
   if (!covered.length) trend.append(create("p","No coverage data recorded."));
   for (const r of covered.slice(0,10)) {
-    const row = line(trend,r.service+" · "+r.commit.slice(0,8),pct(r.coverage.percent));
+    const row = line(trend,r.service+" · "+shortId(r.commit),pct(r.coverage.percent));
     const bar = create("progress");
     bar.max = 100; bar.value = r.coverage.percent; bar.setAttribute("aria-label",describe(r));
     row.append(bar);
@@ -257,7 +257,11 @@ function compare() {
   }
   line(diff,"Decision",a.decision+" → "+b.decision);
   line(diff,"Policy",a.policy_version+" → "+b.policy_version);
-  line(diff,"Artifact",a.artifact === b.artifact ? "Same digest" : "Changed");
+  for (const key of ["commit", "artifact"]) {
+    const label = key === "commit" ? "Commit" : "Artifact";
+    const row = line(diff, label, a[key] === b[key] ? "Unchanged" : "Changed");
+    if (a[key] !== b[key]) row.after(comparison(a[key], b[key], "Baseline", "Candidate"));
+  }
   if (a.coverage && b.coverage) line(diff,"Coverage change",(b.coverage.percent-a.coverage.percent).toFixed(2)+" pp");
   const map = r => new Map(r.checks.map(c => [c.code,c]));
   const left = map(a), right = map(b);

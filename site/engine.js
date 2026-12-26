@@ -23,6 +23,7 @@ function readJSON(text) {
 }
 
 const record = x => x !== null && typeof x === "object" && !Array.isArray(x);
+const isCommit = x => typeof x === "string" && /^[0-9a-f]{40}$/.test(x);
 const digest = x => typeof x === "string" && /^sha256:[a-f0-9]{64}$/.test(x);
 function validatePolicy(policy) {
   const token = x => typeof x === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,62}$/.test(x);
@@ -56,9 +57,12 @@ function evaluate(data, policy) {
     throw Error("Expected an array of up to 64 test records.");
   }
   const results = [];
-  function add(code, reason) {
+  function add(code, reason, evidence) {
     results.push({code, passed: !reason, reason: reason || null,
       next_step: reason ? window.LANE_CONFIG.guidance[reason] : null});
+    if (reason === "commit" && isCommit(evidence?.commit)) {
+      results[results.length - 1].observed_commit = evidence.commit;
+    }
   }
   const mismatch = (row, missing) => !record(row) ? missing :
     ["service", "commit", "artifact"].find(key => row[key] !== data[key]);
@@ -66,21 +70,21 @@ function evaluate(data, policy) {
     const matches = checks.filter(c => c.name === kind);
     const reason = !matches.length ? "missing" : matches.length > 1 ? "duplicate" :
       mismatch(matches[0], "missing") || (matches[0].status !== "passed" && "failed");
-    add("ci." + kind, reason);
+    add("ci." + kind, reason, matches[0]);
   }
   const pct = rollout?.canary_percent;
   add("release.canary", mismatch(rollout, "plan") ||
-    ((!Number.isInteger(pct) || pct < 1 || pct > 25) && "percent"));
+    ((!Number.isInteger(pct) || pct < 1 || pct > 25) && "percent"), rollout);
   add("release.rollback", mismatch(rollback, "rollback") ||
     (!digest(rollback.previous_artifact) && "digest") ||
     (rollback.previous_artifact === artifact && "same") ||
-    (rollback.rehearsed !== true && "rehearsal"));
+    (rollback.rehearsed !== true && "rehearsal"), rollback);
   const metrics = {};
   const limits = policy.coverage || {};
   const coverage = data.coverage;
   if (Object.keys(limits).length || "coverage" in data) {
     const issue = mismatch(coverage, "coverage") || (!percentage(coverage.percent) && "coverage");
-    if (issue || !Object.keys(limits).length) add("coverage.input", issue);
+    if (issue || !Object.keys(limits).length) add("coverage.input", issue, coverage);
     const baseline = percentage(coverage?.baseline) ? coverage.baseline : null;
     if (!issue) metrics.coverage = {percent: coverage.percent, baseline, limits};
     if ("minimum" in limits) add("coverage.minimum", issue || (coverage.percent < limits.minimum && "low"));

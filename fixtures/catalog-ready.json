@@ -1,34 +1,34 @@
 {
   "service": "catalog-api",
-  "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "artifact": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "commit": "8f3a2c1391e007e41ddde499afb7372508e70700",
+  "artifact": "sha256:9f2a8b75a697423f36c2ae5e3cfa101681c07b355c4cd6b041bc8103a1b8d41c",
   "checks": [
     {
       "service": "catalog-api",
-      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "artifact": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "commit": "8f3a2c1391e007e41ddde499afb7372508e70700",
+      "artifact": "sha256:9f2a8b75a697423f36c2ae5e3cfa101681c07b355c4cd6b041bc8103a1b8d41c",
       "name": "unit",
       "status": "passed"
     },
     {
       "service": "catalog-api",
-      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "artifact": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "commit": "8f3a2c1391e007e41ddde499afb7372508e70700",
+      "artifact": "sha256:9f2a8b75a697423f36c2ae5e3cfa101681c07b355c4cd6b041bc8103a1b8d41c",
       "name": "integration",
       "status": "passed"
     }
   ],
   "rollout": {
     "service": "catalog-api",
-    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "artifact": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "commit": "8f3a2c1391e007e41ddde499afb7372508e70700",
+    "artifact": "sha256:9f2a8b75a697423f36c2ae5e3cfa101681c07b355c4cd6b041bc8103a1b8d41c",
     "canary_percent": 10
   },
   "rollback": {
     "service": "catalog-api",
-    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "artifact": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-    "previous_artifact": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "commit": "8f3a2c1391e007e41ddde499afb7372508e70700",
+    "artifact": "sha256:9f2a8b75a697423f36c2ae5e3cfa101681c07b355c4cd6b041bc8103a1b8d41c",
+    "previous_artifact": "sha256:d5426f4fd819c61950a7f740ba6bfca7cf8012a75beca4c1297216d92da1386a",
     "rehearsed": true
   }
 }

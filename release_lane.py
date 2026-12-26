@@ -108,9 +108,13 @@ def check(data, policy=None, version="1", limits=None):
     if not isinstance(artifact, str) or not re.fullmatch("sha256:[0-9a-f]{64}", artifact):
         raise ValueError("Artifact must be an immutable sha256 digest")
     results = []
-    def add(code, reason):
+    def add(code, reason, evidence=None):
         results.append({"code": code, "passed": reason is None,
                         "next_step": GUIDANCE.get(reason), "reason": reason})
+        if reason == "commit" and isinstance(evidence, dict):
+            observed = evidence.get("commit")
+            if isinstance(observed, str) and re.fullmatch("[0-9a-f]{40}", observed):
+                results[-1]["observed_commit"] = observed
 
     def mismatch(record, missing):
         if not isinstance(record, dict):
@@ -129,7 +133,7 @@ def check(data, policy=None, version="1", limits=None):
             reason = mismatch(matching[0], "missing")
             if not reason and matching[0].get("status") != "passed":
                 reason = "failed"
-        add("ci." + kind, reason)
+        add("ci." + kind, reason, matching[0] if len(matching) == 1 else None)
 
     rollout = data.get("rollout")
     reason = mismatch(rollout, "plan")
@@ -137,7 +141,7 @@ def check(data, policy=None, version="1", limits=None):
         percent = rollout.get("canary_percent")
         if type(percent) is not int or not 1 <= percent <= 25:
             reason = "percent"
-    add("release.canary", reason)
+    add("release.canary", reason, rollout)
 
     rollback = data.get("rollback")
     reason = mismatch(rollback, "rollback")
@@ -149,7 +153,7 @@ def check(data, policy=None, version="1", limits=None):
             reason = "same"
         elif rollback.get("rehearsed") is not True:
             reason = "rehearsal"
-    add("release.rollback", reason)
+    add("release.rollback", reason, rollback)
     limits = limits or {}
     metrics = {}
     if limits or "coverage" in data:
@@ -162,7 +166,7 @@ def check(data, policy=None, version="1", limits=None):
         if current is None and not issue:
             issue = "coverage"
         if issue or not limits:
-            add("coverage.input", issue)
+            add("coverage.input", issue, evidence)
         if not issue:
             metrics["coverage"] = {"percent": current, "baseline": base, "limits": limits}
         if "minimum" in limits:
