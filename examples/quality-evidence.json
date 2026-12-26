@@ -1,0 +1,42 @@
+{
+  "service": "catalog-api",
+  "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "artifact": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "checks": [
+    {
+      "service": "catalog-api",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "artifact": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "name": "unit",
+      "status": "passed"
+    },
+    {
+      "service": "catalog-api",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "artifact": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "name": "integration",
+      "status": "passed"
+    }
+  ],
+  "rollout": {
+    "service": "catalog-api",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "artifact": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "canary_percent": 10
+  },
+  "rollback": {
+    "service": "catalog-api",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "artifact": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "previous_artifact": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "rehearsed": true
+  },
+  "coverage": {
+    "service": "catalog-api",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "artifact": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "percent": 82,
+    "baseline": 85
+  },
+  "synthetic": true
+}

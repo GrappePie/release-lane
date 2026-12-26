@@ -1,0 +1,17 @@
+{
+  "version": "quality-1",
+  "services": {
+    "catalog-api": [
+      "unit",
+      "integration"
+    ],
+    "billing-worker": [
+      "unit",
+      "contract"
+    ]
+  },
+  "coverage": {
+    "minimum": 80,
+    "max_drop": 2
+  }
+}

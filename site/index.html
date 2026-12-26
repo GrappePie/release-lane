@@ -7,9 +7,11 @@
   <meta name="description" content="Read release-readiness decisions and see which evidence needs a rerun.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Release Lane | Release evidence review</title>
-  <link rel="stylesheet" href="style.css?v=design2">
-  <script src="reports.js?v=design2" defer></script>
-  <script src="app.js?v=design2" defer></script>
+  <link rel="stylesheet" href="style.css?v=ops2">
+  <script src="reports.js?v=ops2" defer></script>
+  <script src="engine.js?v=ops2" defer></script>
+  <script src="app.js?v=ops2" defer></script>
+  <script src="workspace.js?v=ops2" defer></script>
 </head>
 <body>
 <a class="skip" href="#report">Skip to report</a>
@@ -23,24 +25,61 @@
   </div>
 </header>
 <main class="wrap">
+  <nav id="views" aria-label="Workspace">
+    <a href="#review">Review</a><a href="#history">History &amp; metrics</a>
+    <a href="#editor">Policy editor</a><a href="#connections">Integrations</a>
+  </nav>
+  <div id="review">
   <div class="intro">
     <h1>Review a release candidate.</h1>
-    <p>See whether the tests, canary plan, and rollback evidence belong to the same version.</p>
+    <p>Check local evidence against your policy, find blockers and export the review.</p>
   </div>
   <div class="workspace">
     <aside class="rail" aria-label="Choose a release">
-      <h2>Report source</h2>
-      <label for="fixture">Synthetic release</label>
-      <select id="fixture"></select>
-      <label for="file">Your own CLI report</label>
-      <input type="file" id="file" accept=".json,application/json" aria-describedby="local-note">
-      <p class="hint" id="local-note">JSON only. Your file stays in this tab.</p>
+      <h2>Review source</h2>
+      <label for="mode">Input</label>
+      <select id="mode">
+        <option value="sample">Interactive sample</option>
+        <option value="evidence">Evaluate evidence</option>
+        <option value="report">Open CLI report</option>
+      </select>
+      <div id="sample-panel">
+        <label for="fixture">Synthetic release</label>
+        <select id="fixture"></select>
+        <fieldset>
+          <legend>Try a change</legend>
+          <label class="toggle"><input id="match" type="checkbox"> Tests match commit</label>
+          <label for="traffic">Canary traffic <output id="percent" for="traffic"></output></label>
+          <input id="traffic" type="range" min="1" max="50">
+          <p class="hint">Allowed range · 1–25%</p>
+          <label class="toggle"><input id="rehearsed" type="checkbox"> Rollback rehearsed</label>
+          <button id="reset">Reset sample</button>
+        </fieldset>
+      </div>
+      <div id="evidence-panel" hidden>
+        <label for="evidence-file">Evidence JSON</label>
+        <input type="file" id="evidence-file" accept=".json,application/json">
+        <label for="rules">Policy JSON · optional</label>
+        <input type="file" id="rules" accept=".json,application/json">
+        <p class="hint">Without a policy, only catalog-api and billing-worker are supported.</p>
+        <label class="toggle"><input id="use-editor" type="checkbox"> Use policy from editor</label>
+        <p id="editor-note" class="hint"></p>
+        <button id="evaluate" class="primary">Evaluate evidence</button>
+        <button id="template">Get sample evidence</button>
+        <button id="template-policy">Get default policy</button>
+      </div>
+      <div id="report-panel" hidden>
+        <label for="file">Your own CLI report</label>
+        <input type="file" id="file" accept=".json,application/json" aria-describedby="local-note">
+      </div>
+      <p class="hint" id="local-note">JSON · up to 64 KiB per file. Files stay in this tab.</p>
       <p id="error" role="alert"></p>
       <div class="rail-note">
         <strong>Review, not deploy</strong>
         <p>This viewer does not verify the report’s origin or authorize a rollout.</p>
       </div>
     </aside>
+    <p id="empty" hidden role="status"></p>
     <section id="report" tabindex="-1" aria-labelledby="service">
       <header class="report-head">
         <div><h2 id="service"></h2><p id="origin" class="origin"></p></div>
@@ -51,13 +90,70 @@
         <div><dt>Commit</dt><dd id="commit"></dd></div>
         <div><dt>Artifact</dt><dd id="artifact"></dd></div>
       </dl>
+      <div id="observations" hidden></div>
       <div class="evidence">
-        <h3>Evidence checks</h3>
+        <div class="summary">
+          <h3>Evidence checks</h3>
+          <button id="only" aria-pressed="false">Blockers only</button>
+        </div>
+        <p id="counts" class="hint" aria-live="polite"></p>
         <ul id="checks"></ul>
       </div>
+      <div class="exports">
+        <button id="save" class="primary">Save to history</button>
+        <button id="json">Export JSON</button>
+        <button id="markdown">Export Markdown</button>
+      </div>
+      <p id="saved" role="status"></p>
     </section>
   </div>
-  <footer>Release readiness from the same rules as the CLI. Sample evidence is synthetic.</footer>
+  </div>
+  <section id="history" hidden>
+    <div class="intro"><h1>History &amp; metrics</h1><p>Compare reviews for the same service. Saved reviews stay in this tab unless you enable browser storage.</p></div>
+    <div class="toolbar">
+      <label>Import reports <input type="file" id="import-reports" multiple accept=".json"></label>
+      <label>Service <select id="service-filter"></select></label>
+      <label>Source <select id="scope"><option value="all">All reviews</option><option value="real">Non-sample</option><option value="demo">Samples</option></select></label>
+      <label><input id="persist" type="checkbox"> Remember on this device</label>
+      <button id="demo-history">Load sample history</button>
+      <button id="clear-history">Clear history</button>
+    </div>
+    <p id="history-status" role="status"></p>
+    <div id="stats"></div>
+    <div id="history-data">
+      <div class="split">
+        <div class="panel"><h2>Checks that blocked releases</h2><div id="failures"></div></div>
+        <div class="panel"><h2>Coverage by review</h2><div id="trend"></div></div>
+      </div>
+      <div class="panel">
+        <h2>Compare reviews</h2>
+        <div class="split"><label>Baseline<select id="before"></select></label><label>Candidate<select id="after"></select></label></div>
+        <div id="diff"></div>
+      </div>
+      <div class="panel"><h2>Review log</h2><div id="log"></div></div>
+    </div>
+  </section>
+  <section id="editor" hidden>
+    <div class="intro"><h1>Policy editor</h1><p>Define the checks each service requires. Canary and rollback checks always apply.</p></div>
+    <div class="panel">
+      <div class="toolbar"><label>Policy version<input id="revision" value="1" maxlength="63"></label>
+        <label>Import policy<input type="file" id="import-policy" accept=".json"></label>
+        <button id="defaults">Restore defaults</button></div>
+      <div id="services"></div>
+      <button id="add-service">+ Add service</button>
+      <h2>Line coverage</h2>
+      <p class="hint">Optional for all services. A drop limit requires a baseline. Leave both blank to keep the existing checks.</p>
+      <div class="split"><label>Minimum (%)<input id="minimum" type="number" min="0" max="100" step="any" placeholder="Off"></label>
+      <label>Maximum drop (percentage points)<input id="max_drop" type="number" min="0" max="100" step="any" placeholder="Off"></label></div>
+      <div class="toolbar"><button class="primary" id="apply">Use in review</button><button id="export-policy">Export policy</button></div>
+      <p id="policy-status" role="status"></p>
+    </div>
+  </section>
+  <section id="connections" hidden>
+    <div class="intro"><h1>Integrations</h1><p>Collect evidence with the local CLI or in CI. Open its JSON output in Review or import several reports into History. Keep credentials out of the browser.</p></div>
+    <div class="panel" id="commands"></div>
+  </section>
+  <footer>Local evaluation checks consistency only. Imported CLI decisions are displayed without re-evaluation.</footer>
 </main>
 </body>
 </html>
